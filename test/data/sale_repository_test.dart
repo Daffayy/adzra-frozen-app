@@ -60,6 +60,7 @@ void main() {
       () async {
         final id = await saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 2, 25000), item(sosisId, 3, 15000)],
         );
 
@@ -75,6 +76,7 @@ void main() {
     test('memakai harga yang diubah, bukan harga default produk', () async {
       final id = await saleRepository.addSale(
         date: DateTime(2026, 10, 11),
+        orderType: OrderType.walkIn,
         items: [item(nuggetId, 2, 20000)],
       );
 
@@ -90,6 +92,7 @@ void main() {
     test('boleh menjual semua stok sampai 0', () async {
       await saleRepository.addSale(
         date: DateTime(2026, 10, 11),
+        orderType: OrderType.walkIn,
         items: [item(nuggetId, 20, 25000)],
       );
 
@@ -100,6 +103,7 @@ void main() {
       await expectLater(
         saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           // Produk pertama cukup, produk kedua kurang. Semua harus dibatalkan.
           items: [item(nuggetId, 2, 25000), item(sosisId, 11, 15000)],
         ),
@@ -121,6 +125,7 @@ void main() {
         await expectLater(
           saleRepository.addSale(
             date: DateTime(2026, 10, 11),
+            orderType: OrderType.walkIn,
             items: [item(nuggetId, 12, 25000), item(nuggetId, 12, 25000)],
           ),
           throwsA(isA<InsufficientStockException>()),
@@ -132,12 +137,17 @@ void main() {
 
     test('menolak daftar kosong, jumlah 0, dan harga 0', () async {
       await expectLater(
-        saleRepository.addSale(date: DateTime(2026, 10, 11), items: []),
+        saleRepository.addSale(
+          date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
+          items: [],
+        ),
         throwsA(isA<ArgumentError>()),
       );
       await expectLater(
         saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 0, 25000)],
         ),
         throwsA(isA<ArgumentError>()),
@@ -145,6 +155,7 @@ void main() {
       await expectLater(
         saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 1, 0)],
         ),
         throwsA(isA<ArgumentError>()),
@@ -156,6 +167,7 @@ void main() {
     test('stok lama dikembalikan lalu stok baru dikurangi', () async {
       final id = await saleRepository.addSale(
         date: DateTime(2026, 10, 11),
+        orderType: OrderType.walkIn,
         items: [item(nuggetId, 5, 25000)],
       );
       expect(await stockOf(nuggetId), 15);
@@ -163,6 +175,7 @@ void main() {
       await saleRepository.updateSale(
         id: id,
         date: DateTime(2026, 10, 12),
+        orderType: OrderType.walkIn,
         items: [item(nuggetId, 3, 24000), item(sosisId, 1, 15000)],
       );
 
@@ -182,12 +195,14 @@ void main() {
       () async {
         final id = await saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 15, 25000)],
         );
         // Sisa stok 5. Setelah stok lama (15) dikembalikan, tersedia 20.
         await saleRepository.updateSale(
           id: id,
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 20, 25000)],
         );
 
@@ -200,6 +215,7 @@ void main() {
       () async {
         final id = await saleRepository.addSale(
           date: DateTime(2026, 10, 11),
+          orderType: OrderType.walkIn,
           items: [item(nuggetId, 5, 25000)],
         );
 
@@ -207,6 +223,7 @@ void main() {
           saleRepository.updateSale(
             id: id,
             date: DateTime(2026, 10, 12),
+            orderType: OrderType.walkIn,
             items: [item(nuggetId, 21, 25000)],
           ),
           throwsA(isA<InsufficientStockException>()),
@@ -228,6 +245,7 @@ void main() {
     test('menghapus penjualan dan mengembalikan stok', () async {
       final id = await saleRepository.addSale(
         date: DateTime(2026, 10, 11),
+        orderType: OrderType.walkIn,
         items: [item(nuggetId, 2, 25000), item(sosisId, 3, 15000)],
       );
 

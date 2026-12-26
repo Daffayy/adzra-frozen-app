@@ -469,7 +469,23 @@ class $CashTransactionsTable extends CashTransactions
     defaultValue: const Constant(''),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, type, date, amount, note];
+  late final GeneratedColumnWithTypeConverter<OrderType?, int> orderType =
+      GeneratedColumn<int>(
+        'order_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<OrderType?>($CashTransactionsTable.$converterorderTypen);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    date,
+    amount,
+    note,
+    orderType,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -538,6 +554,12 @@ class $CashTransactionsTable extends CashTransactions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      orderType: $CashTransactionsTable.$converterorderTypen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}order_type'],
+        ),
+      ),
     );
   }
 
@@ -548,6 +570,10 @@ class $CashTransactionsTable extends CashTransactions
 
   static JsonTypeConverter2<TransactionType, int, int> $convertertype =
       const EnumIndexConverter<TransactionType>(TransactionType.values);
+  static JsonTypeConverter2<OrderType, int, int> $converterorderType =
+      const EnumIndexConverter<OrderType>(OrderType.values);
+  static JsonTypeConverter2<OrderType?, int?, int?> $converterorderTypen =
+      JsonTypeConverter2.asNullable($converterorderType);
 }
 
 class CashTransaction extends DataClass implements Insertable<CashTransaction> {
@@ -564,12 +590,18 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
 
   /// Keterangan bebas, contoh: "Listrik" atau "NSS".
   final String note;
+
+  /// Jenis pesanan, hanya diisi untuk penjualan (datang ke toko atau diantar).
+  /// Kosong (null) untuk uang keluar, tambah modal, dan penjualan yang dicatat
+  /// sebelum fitur ini ada.
+  final OrderType? orderType;
   const CashTransaction({
     required this.id,
     required this.type,
     required this.date,
     required this.amount,
     required this.note,
+    this.orderType,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -583,6 +615,11 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     map['date'] = Variable<DateTime>(date);
     map['amount'] = Variable<int>(amount);
     map['note'] = Variable<String>(note);
+    if (!nullToAbsent || orderType != null) {
+      map['order_type'] = Variable<int>(
+        $CashTransactionsTable.$converterorderTypen.toSql(orderType),
+      );
+    }
     return map;
   }
 
@@ -593,6 +630,9 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       date: Value(date),
       amount: Value(amount),
       note: Value(note),
+      orderType: orderType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orderType),
     );
   }
 
@@ -609,6 +649,9 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       date: serializer.fromJson<DateTime>(json['date']),
       amount: serializer.fromJson<int>(json['amount']),
       note: serializer.fromJson<String>(json['note']),
+      orderType: $CashTransactionsTable.$converterorderTypen.fromJson(
+        serializer.fromJson<int?>(json['orderType']),
+      ),
     );
   }
   @override
@@ -622,6 +665,9 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       'date': serializer.toJson<DateTime>(date),
       'amount': serializer.toJson<int>(amount),
       'note': serializer.toJson<String>(note),
+      'orderType': serializer.toJson<int?>(
+        $CashTransactionsTable.$converterorderTypen.toJson(orderType),
+      ),
     };
   }
 
@@ -631,12 +677,14 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     DateTime? date,
     int? amount,
     String? note,
+    Value<OrderType?> orderType = const Value.absent(),
   }) => CashTransaction(
     id: id ?? this.id,
     type: type ?? this.type,
     date: date ?? this.date,
     amount: amount ?? this.amount,
     note: note ?? this.note,
+    orderType: orderType.present ? orderType.value : this.orderType,
   );
   CashTransaction copyWithCompanion(CashTransactionsCompanion data) {
     return CashTransaction(
@@ -645,6 +693,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       date: data.date.present ? data.date.value : this.date,
       amount: data.amount.present ? data.amount.value : this.amount,
       note: data.note.present ? data.note.value : this.note,
+      orderType: data.orderType.present ? data.orderType.value : this.orderType,
     );
   }
 
@@ -655,13 +704,14 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
           ..write('type: $type, ')
           ..write('date: $date, ')
           ..write('amount: $amount, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('orderType: $orderType')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, type, date, amount, note);
+  int get hashCode => Object.hash(id, type, date, amount, note, orderType);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -670,7 +720,8 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
           other.type == this.type &&
           other.date == this.date &&
           other.amount == this.amount &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.orderType == this.orderType);
 }
 
 class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
@@ -679,12 +730,14 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
   final Value<DateTime> date;
   final Value<int> amount;
   final Value<String> note;
+  final Value<OrderType?> orderType;
   const CashTransactionsCompanion({
     this.id = const Value.absent(),
     this.type = const Value.absent(),
     this.date = const Value.absent(),
     this.amount = const Value.absent(),
     this.note = const Value.absent(),
+    this.orderType = const Value.absent(),
   });
   CashTransactionsCompanion.insert({
     this.id = const Value.absent(),
@@ -692,6 +745,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     required DateTime date,
     required int amount,
     this.note = const Value.absent(),
+    this.orderType = const Value.absent(),
   }) : type = Value(type),
        date = Value(date),
        amount = Value(amount);
@@ -701,6 +755,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     Expression<DateTime>? date,
     Expression<int>? amount,
     Expression<String>? note,
+    Expression<int>? orderType,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -708,6 +763,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
       if (date != null) 'date': date,
       if (amount != null) 'amount': amount,
       if (note != null) 'note': note,
+      if (orderType != null) 'order_type': orderType,
     });
   }
 
@@ -717,6 +773,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     Value<DateTime>? date,
     Value<int>? amount,
     Value<String>? note,
+    Value<OrderType?>? orderType,
   }) {
     return CashTransactionsCompanion(
       id: id ?? this.id,
@@ -724,6 +781,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
       date: date ?? this.date,
       amount: amount ?? this.amount,
       note: note ?? this.note,
+      orderType: orderType ?? this.orderType,
     );
   }
 
@@ -747,6 +805,11 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (orderType.present) {
+      map['order_type'] = Variable<int>(
+        $CashTransactionsTable.$converterorderTypen.toSql(orderType.value),
+      );
+    }
     return map;
   }
 
@@ -757,7 +820,8 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
           ..write('type: $type, ')
           ..write('date: $date, ')
           ..write('amount: $amount, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('orderType: $orderType')
           ..write(')'))
         .toString();
   }
@@ -1761,6 +1825,7 @@ typedef $$CashTransactionsTableCreateCompanionBuilder =
       required DateTime date,
       required int amount,
       Value<String> note,
+      Value<OrderType?> orderType,
     });
 typedef $$CashTransactionsTableUpdateCompanionBuilder =
     CashTransactionsCompanion Function({
@@ -1769,6 +1834,7 @@ typedef $$CashTransactionsTableUpdateCompanionBuilder =
       Value<DateTime> date,
       Value<int> amount,
       Value<String> note,
+      Value<OrderType?> orderType,
     });
 
 final class $$CashTransactionsTableReferences
@@ -1836,6 +1902,12 @@ class $$CashTransactionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<OrderType?, OrderType, int> get orderType =>
+      $composableBuilder(
+        column: $table.orderType,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
   Expression<bool> transactionItemsRefs(
     Expression<bool> Function($$TransactionItemsTableFilterComposer f) f,
   ) {
@@ -1895,6 +1967,11 @@ class $$CashTransactionsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get orderType => $composableBuilder(
+    column: $table.orderType,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CashTransactionsTableAnnotationComposer
@@ -1920,6 +1997,9 @@ class $$CashTransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<OrderType?, int> get orderType =>
+      $composableBuilder(column: $table.orderType, builder: (column) => column);
 
   Expression<T> transactionItemsRefs<T extends Object>(
     Expression<T> Function($$TransactionItemsTableAnnotationComposer a) f,
@@ -1982,12 +2062,14 @@ class $$CashTransactionsTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<int> amount = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<OrderType?> orderType = const Value.absent(),
               }) => CashTransactionsCompanion(
                 id: id,
                 type: type,
                 date: date,
                 amount: amount,
                 note: note,
+                orderType: orderType,
               ),
           createCompanionCallback:
               ({
@@ -1996,12 +2078,14 @@ class $$CashTransactionsTableTableManager
                 required DateTime date,
                 required int amount,
                 Value<String> note = const Value.absent(),
+                Value<OrderType?> orderType = const Value.absent(),
               }) => CashTransactionsCompanion.insert(
                 id: id,
                 type: type,
                 date: date,
                 amount: amount,
                 note: note,
+                orderType: orderType,
               ),
           withReferenceMapper: (p0) => p0
               .map(

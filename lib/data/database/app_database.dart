@@ -30,11 +30,24 @@ class AppDatabase extends _$AppDatabase {
 
   /// Naikkan angka ini setiap kali bentuk tabel berubah.
   @override
-  int get schemaVersion => 1;
+  ///
+  /// Riwayat versi:
+  /// - 1: versi pertama.
+  /// - 2: kolom `order_type` (jenis pesanan) di tabel `cash_transactions`.
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
+      onUpgrade: (migrator, from, to) async {
+        // Data lama dipertahankan. Penjualan lama jenis pesanannya kosong.
+        if (from < 2) {
+          await migrator.addColumn(
+            cashTransactions,
+            cashTransactions.orderType,
+          );
+        }
+      },
       beforeOpen: (details) async {
         // SQLite tidak menjalankan aturan relasi antar tabel kalau tidak diaktifkan.
         await customStatement('PRAGMA foreign_keys = ON');

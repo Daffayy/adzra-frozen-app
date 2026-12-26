@@ -15,6 +15,18 @@ enum TransactionType {
   expense,
 }
 
+/// Jenis pesanan sebuah penjualan.
+///
+/// PENTING: database menyimpan urutan angkanya (0, 1). Jangan mengubah urutan
+/// atau menyisipkan nilai di tengah, tambahkan hanya di paling bawah.
+enum OrderType {
+  /// Pembeli datang langsung ke toko.
+  walkIn,
+
+  /// Pesanan diantar ke pembeli (delivery).
+  delivery,
+}
+
 /// Tabel produk yang dijual.
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -54,6 +66,11 @@ class CashTransactions extends Table {
 
   /// Keterangan bebas, contoh: "Listrik" atau "NSS".
   TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// Jenis pesanan, hanya diisi untuk penjualan (datang ke toko atau diantar).
+  /// Kosong (null) untuk uang keluar, tambah modal, dan penjualan yang dicatat
+  /// sebelum fitur ini ada.
+  IntColumn get orderType => intEnum<OrderType>().nullable()();
 }
 
 /// Tabel rincian produk di dalam satu transaksi.

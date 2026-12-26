@@ -50,6 +50,7 @@ void main() {
     );
     await SaleRepository(database).addSale(
       date: today,
+      orderType: OrderType.walkIn,
       items: [
         NewTransactionItem(productId: nuggetId, quantity: 3, unitPrice: 125000),
       ],

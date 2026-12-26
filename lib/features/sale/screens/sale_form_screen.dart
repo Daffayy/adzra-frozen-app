@@ -5,6 +5,7 @@ import '../../../core/app_strings.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../data/database/app_database.dart';
+import '../../../data/database/tables.dart';
 import '../../../data/providers/data_providers.dart';
 import '../../../data/repositories/stock_adjuster.dart';
 import '../../../data/repositories/transaction_repository.dart';
@@ -33,6 +34,9 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
   final List<SaleLineDraft> _lines = [];
   late DateTime _date;
 
+  /// Jenis pesanan. Isian awalnya "datang ke toko" karena paling sering terjadi.
+  OrderType _orderType = OrderType.walkIn;
+
   /// Pesan kesalahan di atas tombol Simpan. `null` berarti tidak ada.
   String? _errorMessage;
 
@@ -47,6 +51,8 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
     final existing = widget.existing;
     final now = DateTime.now();
     _date = existing?.date ?? DateTime(now.year, now.month, now.day);
+    // Penjualan lama (sebelum ada pilihan ini) belum punya jenis pesanan.
+    _orderType = existing?.orderType ?? OrderType.walkIn;
     if (existing != null) {
       _isLoading = true;
       _loadExistingLines(existing.id);
@@ -162,10 +168,15 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
         await repository.updateSale(
           id: widget.existing!.id,
           date: _date,
+          orderType: _orderType,
           items: items,
         );
       } else {
-        await repository.addSale(date: _date, items: items);
+        await repository.addSale(
+          date: _date,
+          orderType: _orderType,
+          items: items,
+        );
       }
       _refreshOtherScreens();
       navigator.pop();
@@ -218,10 +229,13 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
           ? const Center(child: CircularProgressIndicator())
           : SaleFormBody(
               date: _date,
+              orderType: _orderType,
               lines: _lines,
               errorMessage: _errorMessage,
               isEditing: _isEditing,
               onPickDate: _pickDate,
+              onOrderTypeChanged: (orderType) =>
+                  setState(() => _orderType = orderType),
               onLineChanged: () => setState(() => _errorMessage = null),
               onRemoveLine: _removeLine,
               onAddProduct: _addProduct,

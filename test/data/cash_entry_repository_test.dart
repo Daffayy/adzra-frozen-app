@@ -241,6 +241,7 @@ void main() {
         final id = await buyNugget20(); // stok 25
         await SaleRepository(database).addSale(
           date: date,
+          orderType: OrderType.walkIn,
           items: [
             NewTransactionItem(
               productId: nuggetId,
@@ -268,6 +269,7 @@ void main() {
         final id = await buyNugget20(); // stok 25
         await SaleRepository(database).addSale(
           date: date,
+          orderType: OrderType.walkIn,
           items: [
             NewTransactionItem(
               productId: nuggetId,
@@ -321,6 +323,7 @@ void main() {
       ); // stok 25
       await SaleRepository(database).addSale(
         date: date,
+        orderType: OrderType.walkIn,
         items: [
           NewTransactionItem(
             productId: nuggetId,
@@ -344,6 +347,7 @@ void main() {
     test('mengubah atau menghapus penjualan ditolak', () async {
       final saleId = await SaleRepository(database).addSale(
         date: date,
+        orderType: OrderType.walkIn,
         items: [
           NewTransactionItem(
             productId: nuggetId,

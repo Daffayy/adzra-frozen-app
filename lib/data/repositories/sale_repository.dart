@@ -24,6 +24,7 @@ class SaleRepository {
   /// Melempar `InsufficientStockException` kalau stok tidak cukup.
   Future<int> addSale({
     required DateTime date,
+    required OrderType orderType,
     required List<NewTransactionItem> items,
   }) async {
     _checkItems(items);
@@ -37,6 +38,7 @@ class SaleRepository {
               type: TransactionType.sale,
               date: date,
               amount: _totalOf(items),
+              orderType: Value(orderType),
             ),
           );
       await _insertItems(transactionId, items);
@@ -44,13 +46,14 @@ class SaleRepository {
     });
   }
 
-  /// Mengganti tanggal dan rincian penjualan yang sudah ada.
+  /// Mengganti tanggal, jenis pesanan, dan rincian penjualan yang sudah ada.
   ///
   /// Caranya: stok lama dikembalikan dulu, lalu stok baru dikurangi.
   /// Melempar `InsufficientStockException` kalau stok tidak cukup.
   Future<void> updateSale({
     required int id,
     required DateTime date,
+    required OrderType orderType,
     required List<NewTransactionItem> items,
   }) async {
     _checkItems(items);
@@ -68,6 +71,7 @@ class SaleRepository {
         CashTransactionsCompanion(
           date: Value(date),
           amount: Value(_totalOf(items)),
+          orderType: Value(orderType),
         ),
       );
       await _insertItems(id, items);

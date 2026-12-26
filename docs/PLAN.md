@@ -162,7 +162,8 @@ lib/
     sale/                                  Form penjualan per produk
       screens/sale_form_screen.dart        Logika form: simpan, ubah, hapus penjualan
       widgets/                             sale_form_body (tampilan), sale_line_card,
-                                           sale_line_draft (isian satu produk)
+                                           sale_line_draft (isian satu produk),
+                                           order_type_selector (datang ke toko / diantar)
 test/
   core/formatters_test.dart   Test formatter Rupiah dan tanggal
   widget_test.dart            Test navigasi 4 tab
@@ -177,6 +178,7 @@ test/
   data/sale_repository_test.dart Test penjualan dan aturan stok
   data/cash_entry_repository_test.dart Test uang keluar, tambah modal, dan pembelian stok
   data/report_test.dart       Test periode, kelompok grafik, dan laporan
+  data/order_type_test.dart   Test jenis pesanan, tampilannya, dan migrasi database v1 ke v2
   data/export_test.dart       Test isi file PDF/Excel, nama file, dan pengiriman
   data/backup_service_test.dart Test backup, restore, dan penolakan file yang salah
   features/backup_screen_test.dart Test layar backup (dengan layanan tiruan)
@@ -288,3 +290,17 @@ Batasan desain (sengaja, sesuai kebutuhan):
 File yang masih di atas batas sekitar 200 baris (masing-masing satu tanggung jawab):
 `transaction_form_screen.dart`, `sale_form_screen.dart`, `backup_service.dart`,
 `cash_entry_repository.dart`, `product_form_screen.dart`.
+
+## Pembaruan Setelah Rilis Pertama
+
+### Versi 1.1.0 (build 2): jenis pesanan pada penjualan
+
+Permintaan owner: saat mencatat penjualan, pilih apakah pesanan **datang ke toko** atau **diantar (delivery)**.
+
+- Form penjualan punya pilihan "Jenis pesanan" (dua tombol besar). Isian awalnya "Datang ke toko". Pilihan ini wajib ada, jadi setiap penjualan baru pasti punya jenis pesanan.
+- Disimpan di kolom baru `order_type` pada tabel `cash_transactions` (boleh kosong). Database naik ke **schemaVersion 2** dengan migrasi `addColumn`. Penjualan, uang keluar, dan tambah modal yang sudah ada tidak berubah, dan jenis pesanan penjualan lama dibiarkan kosong.
+- Penjualan lama yang dibuka untuk diubah ditampilkan dengan pilihan "Datang ke toko" (nilai awal). Jenis pesanan baru tersimpan hanya kalau owner menyimpan perubahannya.
+- Buku Kas dan ekspor PDF/Excel menulis jenis pesanan di keterangan penjualan, contoh: "Penjualan (Diantar (delivery))". Kalau owner mengisi keterangan sendiri (belum ada kolomnya di form penjualan), keterangan itu yang dipakai. Penjualan lama tetap tertulis "Penjualan".
+- File backup versi 1 tetap bisa dipulihkan ke aplikasi versi 2 (migrasi berjalan pada salinan file saat dipulihkan, dan sudah diuji). File backup versi 2 TIDAK bisa dipulihkan ke aplikasi versi 1, dan akan ditolak dengan pesan "dibuat oleh versi aplikasi yang lebih baru".
+- Laporan belum memisahkan total berdasarkan jenis pesanan. Ini belum diminta.
+- Nomor versi aplikasi naik ke `1.1.0+2`. Pada APK per arsitektur, Flutter menambah angka tersendiri di nomor build (arm64 menjadi 2002, armeabi-v7a 1002), jadi tetap lebih besar dari APK 1.0.0 yang lama.

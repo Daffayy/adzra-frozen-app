@@ -36,6 +36,7 @@ class TransactionRepository {
     required DateTime date,
     required int amount,
     String note = '',
+    OrderType? orderType,
     List<NewTransactionItem> items = const [],
   }) {
     return _database.transaction(() async {
@@ -47,6 +48,7 @@ class TransactionRepository {
               date: date,
               amount: amount,
               note: Value(note),
+              orderType: Value(orderType),
             ),
           );
 

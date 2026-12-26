@@ -250,6 +250,7 @@ void main() {
       ); // stok 25
       await SaleRepository(database).addSale(
         date: today,
+        orderType: OrderType.walkIn,
         items: [
           NewTransactionItem(
             productId: nuggetId,

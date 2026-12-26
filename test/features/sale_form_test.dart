@@ -241,6 +241,7 @@ void main() {
     Future<void> seedAndOpenSale(WidgetTester tester) async {
       await saleRepository.addSale(
         date: today,
+        orderType: OrderType.walkIn,
         items: [
           NewTransactionItem(
             productId: nuggetId,
@@ -254,7 +255,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.openCashBook));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.typeSale));
+      await tester.tap(
+        find.text('${AppStrings.typeSale} (${AppStrings.orderTypeWalkIn})'),
+      );
       await tester.pumpAndSettle();
     }
 
@@ -315,5 +318,130 @@ void main() {
       expect(await transactionRepository.getAllTransactions(), isEmpty);
       expect(find.text(AppStrings.emptyMonth), findsOneWidget);
     });
+  });
+
+  group('jenis pesanan', () {
+    Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
+
+    bool isSelected(WidgetTester tester, String label) {
+      return tester.widget<ChoiceChip>(chip(label)).selected;
+    }
+
+    Future<List<CashTransaction>> savedSales() {
+      return transactionRepository.getAllTransactions();
+    }
+
+    testWidgets('dua pilihan tampil dan "datang ke toko" terpilih lebih dulu', (
+      tester,
+    ) async {
+      await openSaleForm(tester);
+
+      expect(find.text(AppStrings.orderTypeLabel), findsOneWidget);
+      expect(isSelected(tester, AppStrings.orderTypeWalkIn), true);
+      expect(isSelected(tester, AppStrings.orderTypeDelivery), false);
+    });
+
+    testWidgets('penjualan datang ke toko tersimpan dengan jenis itu', (
+      tester,
+    ) async {
+      await openSaleForm(tester);
+
+      await addProductLine(tester, 'Nugget');
+      await tapSave(tester);
+
+      expect((await savedSales()).single.orderType, OrderType.walkIn);
+    });
+
+    testWidgets('memilih diantar tersimpan dan tampil di Buku Kas', (
+      tester,
+    ) async {
+      await openSaleForm(tester);
+
+      await tester.tap(chip(AppStrings.orderTypeDelivery));
+      await tester.pumpAndSettle();
+      expect(isSelected(tester, AppStrings.orderTypeDelivery), true);
+      expect(isSelected(tester, AppStrings.orderTypeWalkIn), false);
+      await addProductLine(tester, 'Nugget');
+      await tapSave(tester);
+
+      expect((await savedSales()).single.orderType, OrderType.delivery);
+
+      // Buku Kas menampilkan jenis pesanan di keterangan penjualan.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(AppStrings.tabHome),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppStrings.openCashBook));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('${AppStrings.typeSale} (${AppStrings.orderTypeDelivery})'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'form ubah menampilkan jenis pesanan yang tersimpan dan bisa diganti',
+      (tester) async {
+        await saleRepository.addSale(
+          date: today,
+          orderType: OrderType.delivery,
+          items: [
+            NewTransactionItem(
+              productId: nuggetId,
+              quantity: 1,
+              unitPrice: 25000,
+            ),
+          ],
+        );
+        useTallScreen(tester);
+        await tester.pumpWidget(buildTestApp(database));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.openCashBook));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text('${AppStrings.typeSale} (${AppStrings.orderTypeDelivery})'),
+        );
+        await tester.pumpAndSettle();
+
+        expect(isSelected(tester, AppStrings.orderTypeDelivery), true);
+
+        await tester.tap(chip(AppStrings.orderTypeWalkIn));
+        await tester.pumpAndSettle();
+        await tapSave(tester);
+
+        expect((await savedSales()).single.orderType, OrderType.walkIn);
+      },
+    );
+
+    testWidgets(
+      'penjualan lama tanpa jenis pesanan terbuka dengan "datang ke toko"',
+      (tester) async {
+        // Penjualan yang dicatat sebelum fitur ini ada: jenis pesanannya kosong.
+        await transactionRepository.addTransaction(
+          type: TransactionType.sale,
+          date: today,
+          amount: 25000,
+          items: [
+            NewTransactionItem(
+              productId: nuggetId,
+              quantity: 1,
+              unitPrice: 25000,
+            ),
+          ],
+        );
+        useTallScreen(tester);
+        await tester.pumpWidget(buildTestApp(database));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.openCashBook));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.typeSale));
+        await tester.pumpAndSettle();
+
+        expect(isSelected(tester, AppStrings.orderTypeWalkIn), true);
+      },
+    );
   });
 }

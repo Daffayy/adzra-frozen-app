@@ -174,7 +174,10 @@ void main() {
 
     // 7. Buku Kas: kedua transaksi tampil dengan saldo berjalan.
     await tapText(tester, AppStrings.openCashBook);
-    expect(find.text(AppStrings.typeSale), findsOneWidget);
+    expect(
+      find.text('${AppStrings.typeSale} (${AppStrings.orderTypeWalkIn})'),
+      findsOneWidget,
+    );
     expect(find.text('Listrik'), findsOneWidget);
     expect(find.text('+ ${formatRupiah(50000)}'), findsOneWidget);
     expect(find.text('- ${formatRupiah(142000)}'), findsOneWidget);

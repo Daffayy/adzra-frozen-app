@@ -5,6 +5,8 @@ import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/labeled_amount.dart';
+import '../../../data/database/tables.dart';
+import 'order_type_selector.dart';
 import 'sale_line_card.dart';
 import 'sale_line_draft.dart';
 
@@ -13,6 +15,9 @@ import 'sale_line_draft.dart';
 /// Widget ini hanya menampilkan. Semua aksi dikirim lewat callback ke layar.
 class SaleFormBody extends StatelessWidget {
   final DateTime date;
+
+  /// Jenis pesanan yang sedang dipilih.
+  final OrderType orderType;
   final List<SaleLineDraft> lines;
 
   /// Pesan kesalahan di atas tombol Simpan. `null` berarti tidak ada.
@@ -22,6 +27,7 @@ class SaleFormBody extends StatelessWidget {
   final bool isEditing;
 
   final VoidCallback onPickDate;
+  final void Function(OrderType orderType) onOrderTypeChanged;
   final VoidCallback onLineChanged;
   final void Function(SaleLineDraft line) onRemoveLine;
   final VoidCallback onAddProduct;
@@ -31,10 +37,12 @@ class SaleFormBody extends StatelessWidget {
   const SaleFormBody({
     super.key,
     required this.date,
+    required this.orderType,
     required this.lines,
     required this.errorMessage,
     required this.isEditing,
     required this.onPickDate,
+    required this.onOrderTypeChanged,
     required this.onLineChanged,
     required this.onRemoveLine,
     required this.onAddProduct,
@@ -48,6 +56,8 @@ class SaleFormBody extends StatelessWidget {
       padding: const EdgeInsets.all(AppSizes.spacing),
       children: [
         DateField(date: date, onTap: onPickDate),
+        const SizedBox(height: AppSizes.spacing),
+        OrderTypeSelector(selected: orderType, onSelected: onOrderTypeChanged),
         const SizedBox(height: AppSizes.spacing),
         for (final line in lines)
           SaleLineCard(

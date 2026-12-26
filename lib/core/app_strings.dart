@@ -158,6 +158,9 @@ class AppStrings {
   static const String productMenu = 'Daftar Produk';
 
   // Penjualan.
+  static const String orderTypeLabel = 'Jenis pesanan';
+  static const String orderTypeWalkIn = 'Datang ke toko';
+  static const String orderTypeDelivery = 'Diantar (delivery)';
   static const String recordSale = 'Penjualan';
   static const String saleFormTitle = 'Catat Penjualan';
   static const String editSaleTitle = 'Ubah Penjualan';
