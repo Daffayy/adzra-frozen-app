@@ -1,0 +1,77 @@
+# Buku Kas Frozen Food
+
+Aplikasi Android untuk mencatat kas harian toko frozen food. Menggantikan buku kas tulis: mencatat penjualan, uang keluar, tambah modal, dan stok barang, lalu menampilkan saldo, laporan, dan grafik.
+
+- Satu pengguna, tanpa login, tanpa internet, tanpa server.
+- Semua data tersimpan di ponsel (database SQLite).
+- Tampilan dibuat besar dan sederhana untuk pengguna usia 50 tahun, dan tetap rapi saat huruf diperbesar di pengaturan ponsel.
+
+Rencana lengkap, aturan kode, keputusan desain, dan status pengerjaan ada di [docs/PLAN.md](docs/PLAN.md). Baca file itu dulu sebelum mengubah kode.
+
+## Fitur
+
+| Tab / layar | Isi |
+| --- | --- |
+| Beranda | Saldo saat ini, uang masuk dan keluar hari ini, tombol ke Buku Kas |
+| Buku Kas | Isi kas satu bulan seperti buku tulis, saldo awal, ubah dan hapus catatan |
+| Catat | Penjualan per produk, uang keluar (bisa sekaligus beli stok dari supplier), tambah modal |
+| Laporan | Harian, mingguan, bulanan dengan grafik batang, kirim sebagai PDF atau Excel |
+| Lainnya | Daftar produk dan stok, backup dan pulihkan data |
+
+## Cara menjalankan
+
+Syarat: Flutter sudah terpasang, dan ponsel Android (atau emulator) tersambung.
+
+```bash
+flutter pub get      # mengunduh paket
+flutter run          # menjalankan aplikasi di ponsel
+```
+
+## Cek kualitas kode
+
+```bash
+flutter analyze      # harus "No issues found!"
+flutter test         # semua test harus lulus
+```
+
+Test alur utama dari awal sampai akhir ada di `test/integration/main_flow_test.dart`.
+Test itu berjalan tanpa ponsel (database di memori), jadi cukup dengan `flutter test`.
+
+## Membuat file APK
+
+```bash
+flutter build apk --release
+```
+
+Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`. Salin file itu ke ponsel lalu pasang.
+
+> Catatan: APK ini masih ditandatangani dengan kunci debug bawaan Flutter. Itu cukup untuk dipasang langsung di ponsel owner. Untuk Google Play Store diperlukan kunci rilis sendiri.
+
+## Kalau mengubah tabel database
+
+Setiap kali `lib/data/database/tables.dart` diubah:
+
+1. Naikkan `schemaVersion` di `lib/data/database/app_database.dart` dan tulis migrasinya.
+2. Buat ulang file hasil generate: `dart run build_runner build`.
+
+## Peta kode (untuk yang baru belajar)
+
+Alur data selalu satu arah: **layar -> provider (Riverpod) -> repository/service -> database**.
+Layar tidak boleh memanggil database langsung.
+
+```
+lib/
+  core/        Hal yang dipakai bersama: tema, teks layar, format uang dan tanggal, widget umum
+  data/        Semua yang berhubungan dengan data: database, repository, perhitungan, ekspor, backup
+  features/    Satu folder per fitur: screens (layar), widgets (potongan layar), providers (state)
+test/          Test otomatis, susunannya mengikuti folder lib/
+docs/PLAN.md   Rencana, aturan kode, dan catatan keputusan
+```
+
+Beberapa aturan penting (lengkapnya di `docs/PLAN.md`):
+
+- Uang selalu `int` (rupiah), tidak pernah `double`. Format tampilan hanya lewat `formatRupiah`.
+- Semua teks yang tampil di layar ada di `lib/core/app_strings.dart`.
+- Warna dan ukuran hanya dari `lib/core/app_theme.dart`.
+- Saldo selalu dihitung ulang oleh `BalanceCalculator`, tidak pernah disimpan.
+- Stok hanya diubah lewat `StockAdjuster`, dan tidak boleh minus.
