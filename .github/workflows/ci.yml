@@ -1,0 +1,36 @@
+# Memeriksa kode otomatis setiap ada perubahan:
+# 1. flutter analyze  -> harus bersih ("No issues found!")
+# 2. flutter test     -> semua test harus lulus
+#
+# File hasil generate drift (lib/data/database/app_database.g.dart) sudah ikut
+# tersimpan di repository, jadi tidak perlu menjalankan build_runner di sini.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Versi yang sama dengan yang dipakai saat mengembangkan aplikasi ini.
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Unduh paket
+        run: flutter pub get
+
+      - name: Analisis kode
+        run: flutter analyze
+
+      - name: Jalankan test
+        run: flutter test

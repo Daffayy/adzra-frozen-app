@@ -1,5 +1,7 @@
 # Buku Kas Frozen Food
 
+[![CI](https://github.com/Daffayy/adzra-frozen-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Daffayy/adzra-frozen-app/actions/workflows/ci.yml)
+
 Aplikasi Android untuk mencatat kas harian toko frozen food. Menggantikan buku kas tulis: mencatat penjualan, uang keluar, tambah modal, dan stok barang, lalu menampilkan saldo, laporan, dan grafik.
 
 - Satu pengguna, tanpa login, tanpa internet, tanpa server.
@@ -33,6 +35,8 @@ flutter run          # menjalankan aplikasi di ponsel
 flutter analyze      # harus "No issues found!"
 flutter test         # semua test harus lulus
 ```
+
+Dua perintah itu juga dijalankan otomatis oleh GitHub Actions (`.github/workflows/ci.yml`) setiap ada push ke `main` dan pull request.
 
 Test alur utama dari awal sampai akhir ada di `test/integration/main_flow_test.dart`.
 Test itu berjalan tanpa ponsel (database di memori), jadi cukup dengan `flutter test`.
