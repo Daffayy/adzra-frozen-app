@@ -262,6 +262,7 @@ Folder `data/`, `widgets/`, dan `providers/` per fitur dibuat saat dibutuhkan (m
 - Task 11: audit huruf besar: semua layar diuji pada lebar 360 dp dengan huruf 2 kali. Baris "label di kiri, nominal di kanan" memakai `LabeledAmount` (turun baris, tidak terpotong). Baris dengan Row biasa yang bisa meluap diganti `Wrap` atau `Flexible`.
 - Task 11: pesan sementara (snackbar) dihapus saat pindah tab, karena sebelumnya bisa menutupi tombol di layar baru.
 - Ikon aplikasi: logo Adzra Frozen dipakai utuh. Sumbernya `assets/icon/app_icon.png` (dikonversi dari JPEG 640x640 asli yang juga masih ada di folder itu). Semua ukuran dibuat oleh `tools/generate_app_icons.py` (butuh Python 3 dan Pillow, bukan bagian dari paket aplikasi). Ikon biasa berbentuk lingkaran penuh. Ikon adaptif (Android 8 ke atas) memakai logo bulat yang diperkecil ke area aman 66/108 di atas latar `#241A18`, supaya tulisan "ADZRA FROZEN" tidak terpotong oleh bentuk ikon di ponsel. Untuk mengganti logo: timpa `app_icon.png`, lalu jalankan `python3 tools/generate_app_icons.py`.
+- Tanda tangan rilis: kunci PKCS12 (RSA 2048, berlaku 10.000 hari, alias `adzra-frozen`) dibuat di `~/keystores/adzra-frozen-release.jks`. Passwordnya acak dan hanya ada di `android/key.properties`. Keduanya di luar GitHub. `build.gradle.kts` memakai kunci rilis kalau `key.properties` ada, kalau tidak jatuh ke kunci debug. Tanda tangan APK sudah diperiksa dengan `apksigner` dan sidik jarinya (SHA-256) cocok dengan kunci. APK yang sebelumnya dibuat dengan kunci debug TIDAK bisa ditimpa oleh APK ini: ponsel yang sudah memasangnya harus dihapus dulu (backup dulu).
 - Task 11: nama aplikasi di ponsel diubah menjadi "Buku Kas Frozen Food" (`android:label`).
 - Task 2: kebenaran "data tetap ada setelah restart" mengandalkan SQLite di ponsel lewat `AppDatabase.persistent()`. Ini baru bisa dilihat langsung di layar mulai Task 3.
 
@@ -282,7 +283,7 @@ Batasan desain (sengaja, sesuai kebutuhan):
 - Backup manual. Aplikasi hanya mengingatkan kalau sudah lebih dari 7 hari.
 - Satu pembelian stok hanya untuk satu produk.
 - Tidak ada harga modal, metode pembayaran, piutang, dan peringatan stok.
-- APK ditandatangani dengan kunci debug. Belum disiapkan untuk Google Play Store.
+- APK ditandatangani dengan kunci rilis sendiri (lihat README). Belum disiapkan untuk Google Play Store: nama paket masih `com.frozenfood.frozen_food_app` dan belum ada kebijakan privasi.
 
 File yang masih di atas batas sekitar 200 baris (masing-masing satu tanggung jawab):
 `transaction_form_screen.dart`, `sale_form_screen.dart`, `backup_service.dart`,

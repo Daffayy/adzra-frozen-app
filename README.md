@@ -49,7 +49,20 @@ flutter build apk --release
 
 Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`. Salin file itu ke ponsel lalu pasang.
 
-> Catatan: APK ini masih ditandatangani dengan kunci debug bawaan Flutter. Itu cukup untuk dipasang langsung di ponsel owner. Untuk Google Play Store diperlukan kunci rilis sendiri.
+### Tanda tangan APK (penting)
+
+APK rilis ditandatangani dengan **kunci rilis milik Adzra Frozen**. Android hanya mau memasang pembaruan di atas aplikasi lama kalau kuncinya sama. Kalau kunci hilang, APK baru tidak bisa menimpa yang lama, owner harus menghapus aplikasi dulu, dan data ikut hilang (kecuali sudah di-backup).
+
+Dua file ini TIDAK ada di GitHub dan WAJIB disimpan di tempat aman (misalnya flash disk dan penyimpanan cloud pribadi):
+
+| File | Isi |
+| --- | --- |
+| `~/keystores/adzra-frozen-release.jks` | Kunci tanda tangan |
+| `android/key.properties` | Password kunci dan lokasi file di atas |
+
+Cara kerjanya: `android/app/build.gradle.kts` membaca `android/key.properties`. Kalau file itu ada, APK rilis memakai kunci rilis. Kalau tidak ada (misalnya di komputer lain atau di GitHub Actions), build tetap berjalan memakai kunci debug, tetapi APK-nya tidak boleh dibagikan ke owner.
+
+Untuk memakai kunci di komputer baru: salin kedua file di atas, lalu ubah `storeFile=` di `android/key.properties` ke lokasi file `.jks` yang baru.
 
 ## Kalau mengubah tabel database
 
